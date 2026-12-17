@@ -1,0 +1,740 @@
+page {
+  height: 100%;
+  background: #070b14;
+  overflow: hidden;
+}
+
+.play-page {
+  position: relative;
+  box-sizing: border-box;
+  height: 100vh;
+  padding: 18rpx 28rpx calc(16rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(620rpx 500rpx at 92% 8%, rgba(255, 180, 84, 0.15), transparent 70%),
+    radial-gradient(700rpx 620rpx at 0% 96%, rgba(88, 214, 194, 0.11), transparent 72%),
+    #070b14;
+  color: #f6f1e7;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+}
+
+/* ---------- 加载与错误态 ---------- */
+.state-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60rpx 40rpx;
+}
+
+/* 画布必须始终挂载：加载/失败只盖浮层，不能把包含 canvas 的主体用 wx:if 隐藏掉 */
+.state-overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 40;
+  padding-top: 140rpx;
+  padding-bottom: 140rpx;
+  background:
+    radial-gradient(620rpx 500rpx at 92% 8%, rgba(255, 180, 84, 0.15), transparent 70%),
+    radial-gradient(700rpx 620rpx at 0% 96%, rgba(88, 214, 194, 0.11), transparent 72%),
+    #070b14;
+}
+
+.loader-ring {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  border: 6rpx solid rgba(255, 255, 255, 0.10);
+  border-top-color: #ffb454;
+  animation: spin 0.9s linear infinite;
+  margin-bottom: 30rpx;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.state-mark {
+  width: 88rpx;
+  height: 88rpx;
+  line-height: 84rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 122, 69, 0.15);
+  color: #ff8a45;
+  font-size: 48rpx;
+  font-weight: 700;
+  margin-bottom: 28rpx;
+}
+
+.state-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #f6f1e7;
+}
+
+.state-sub {
+  margin-top: 14rpx;
+  font-size: 25rpx;
+  line-height: 1.65;
+  color: #909bb2;
+  max-width: 520rpx;
+}
+
+.state-btn {
+  margin-top: 34rpx;
+  padding: 0 56rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #ffc56e, #ff8a45);
+  color: #1a1206;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.state-btn::after,
+.act-btn::after,
+.modal-primary::after {
+  border: none;
+}
+
+/* ---------- 顶部切换 ---------- */
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.size-tabs {
+  display: flex;
+  align-items: center;
+  padding: 6rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1rpx solid rgba(255, 255, 255, 0.07);
+}
+
+.size-tab {
+  display: flex;
+  align-items: baseline;
+  gap: 6rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 999rpx;
+  color: #9aa4b8;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.size-tab__num {
+  font-size: 26rpx;
+  font-weight: 700;
+  letter-spacing: 0.5rpx;
+}
+
+.size-tab__name {
+  font-size: 20rpx;
+  opacity: 0.82;
+}
+
+.size-tab.is-active {
+  background: #f6f1e7;
+  color: #0b1120;
+}
+
+.size-tab.is-active .size-tab__name {
+  opacity: 0.65;
+}
+
+.mode-switch {
+  display: flex;
+  align-items: center;
+  padding: 5rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1rpx solid rgba(255, 255, 255, 0.07);
+}
+
+.mode-btn {
+  padding: 10rpx 18rpx;
+  border-radius: 17rpx;
+  font-size: 23rpx;
+  color: #8892a8;
+  letter-spacing: 1rpx;
+}
+
+.mode-btn.is-active {
+  background: rgba(255, 180, 84, 0.18);
+  color: #ffc273;
+  font-weight: 600;
+}
+
+/* ---------- 数据条 ---------- */
+.stats-row {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: stretch;
+  gap: 14rpx;
+  flex-shrink: 0;
+}
+
+.stat-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 15rpx 20rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1rpx solid rgba(255, 255, 255, 0.07);
+  min-width: 0;
+}
+
+.stat-card--time { flex: 1.2; }
+.stat-card--steps { flex: 0.72; }
+.stat-card--status { flex: 1.5; }
+
+.stat-label {
+  font-size: 20rpx;
+  color: #7e89a1;
+  letter-spacing: 2rpx;
+  margin-bottom: 7rpx;
+}
+
+.stat-value {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #f6f1e7;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.stat-value--time {
+  font-family: "DIN Alternate", "Bahnschrift", "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.5rpx;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 9rpx;
+  min-width: 0;
+}
+
+.status-dot {
+  width: 11rpx;
+  height: 11rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #77839c;
+}
+
+.status-text {
+  font-size: 22rpx;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #cdd5e4;
+}
+
+.tone-idle .status-dot { background: #77839c; }
+.tone-idle .status-text { color: #b6c0d2; }
+.tone-busy .status-dot { background: #6e9cff; box-shadow: 0 0 0 6rpx rgba(110, 156, 255, 0.16); }
+.tone-busy .status-text { color: #9bb9ff; }
+.tone-ready .status-dot { background: #ffb454; box-shadow: 0 0 0 6rpx rgba(255, 180, 84, 0.16); }
+.tone-ready .status-text { color: #ffc678; }
+.tone-playing .status-dot { background: #58d6c2; box-shadow: 0 0 0 6rpx rgba(88, 214, 194, 0.16); }
+.tone-playing .status-text { color: #7fe5d5; }
+.tone-slow .status-dot { background: #ff8a45; box-shadow: 0 0 0 6rpx rgba(255, 138, 69, 0.18); }
+.tone-slow .status-text { color: #ffac7e; }
+.tone-solved .status-dot { background: #ffd23f; box-shadow: 0 0 0 6rpx rgba(255, 210, 63, 0.16); }
+.tone-solved .status-text { color: #ffe07a; }
+
+/* ---------- 3D 舞台 ---------- */
+.stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 330rpx;
+  margin-top: 4rpx;
+  border-radius: 40rpx;
+  background:
+    radial-gradient(closest-side at 50% 48%, rgba(72, 94, 146, 0.24), rgba(16, 24, 42, 0.06) 72%, transparent 100%);
+}
+
+.cube-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- 信息面板 ---------- */
+.info-panel {
+  box-sizing: border-box;
+  height: 248rpx;
+  flex-shrink: 0;
+  margin-top: 6rpx;
+  padding: 22rpx 26rpx;
+  border-radius: 30rpx;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1rpx solid rgba(255, 255, 255, 0.075);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.info-panel--slow {
+  background: linear-gradient(150deg, rgba(255, 180, 84, 0.13), rgba(255, 255, 255, 0.04) 58%);
+  border-color: rgba(255, 180, 84, 0.24);
+}
+
+.info-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.info-label {
+  font-size: 21rpx;
+  letter-spacing: 3rpx;
+  color: #8d97ad;
+}
+
+.info-count {
+  font-size: 21rpx;
+  color: #6f7a91;
+}
+
+.token-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10rpx;
+  margin-top: 16rpx;
+  min-height: 54rpx;
+  overflow: hidden;
+}
+
+.move-token {
+  flex-shrink: 0;
+  min-width: 54rpx;
+  box-sizing: border-box;
+  padding: 9rpx 15rpx;
+  border-radius: 14rpx;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.085);
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+  color: #f6f1e7;
+  font-family: "DIN Alternate", "Bahnschrift", "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.move-token--big {
+  min-width: 118rpx;
+  padding: 12rpx 22rpx;
+  border-radius: 20rpx;
+  background: #ffb454;
+  border-color: transparent;
+  color: #1b1306;
+  font-size: 42rpx;
+  box-shadow: 0 10rpx 24rpx rgba(255, 150, 58, 0.24);
+}
+
+.empty-tokens {
+  margin-top: 16rpx;
+  min-height: 54rpx;
+  display: flex;
+  align-items: center;
+  font-size: 25rpx;
+  color: #7d88a0;
+  letter-spacing: 0.5rpx;
+}
+
+.info-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+.info-tip__mark {
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: #58d6c2;
+  margin-top: 11rpx;
+  flex-shrink: 0;
+}
+
+.info-tip__text {
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #95a0b6;
+}
+
+/* 慢动作面板 */
+.slow-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.slow-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.slow-kicker {
+  font-size: 20rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
+  color: #ffb454;
+}
+
+.slow-badge {
+  font-size: 19rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 180, 84, 0.16);
+  color: #ffc77d;
+}
+
+.slow-counter {
+  font-size: 22rpx;
+  color: #c2cbdc;
+  font-weight: 600;
+}
+
+.slow-main {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-top: 14rpx;
+}
+
+.slow-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.slow-desc {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #f8f3e9;
+  line-height: 1.3;
+}
+
+.slow-sub {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  color: #909bb2;
+  letter-spacing: 0.5rpx;
+}
+
+.slow-progress {
+  height: 7rpx;
+  margin-top: 16rpx;
+  border-radius: 99rpx;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.slow-progress__bar {
+  height: 100%;
+  border-radius: 99rpx;
+  background: linear-gradient(90deg, #ffcf82, #ff8a45);
+  transition: width 0.25s ease;
+}
+
+.slow-actions {
+  display: flex;
+  gap: 10rpx;
+  margin-top: 16rpx;
+}
+
+.slow-btn {
+  flex: 1;
+  height: 60rpx;
+  line-height: 60rpx;
+  text-align: center;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  padding: 0 6rpx;
+  box-sizing: border-box;
+  font-weight: 600;
+  color: #e7ecf5;
+  background: rgba(255, 255, 255, 0.085);
+  border: 1rpx solid rgba(255, 255, 255, 0.08);
+}
+
+.slow-btn--primary {
+  background: #f6f1e7;
+  color: #101828;
+  border-color: transparent;
+}
+
+.slow-btn--hover {
+  opacity: 0.78;
+}
+
+/* 按步还原入口按钮 */
+.act-btn--step {
+  flex: 1;
+  min-width: 0;
+  background: rgba(90, 200, 170, 0.14);
+  border: 1rpx solid rgba(110, 220, 190, 0.30);
+  color: #d6f4e8;
+}
+
+.act-btn--restore {
+  padding: 0 10rpx;
+  font-size: 27rpx;
+  letter-spacing: 0;
+}
+
+/* ---------- 操作按钮 ---------- */
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-top: 14rpx;
+  flex-shrink: 0;
+}
+
+.act-btn {
+  box-sizing: border-box;
+  margin: 0;
+  height: 92rpx;
+  line-height: 92rpx;
+  padding: 0 22rpx;
+  border-radius: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  font-size: 29rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+.act-btn--ghost {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.065);
+  border: 1rpx solid rgba(255, 255, 255, 0.12);
+  color: #f1ede5;
+}
+
+.act-btn--primary {
+  flex: 1;
+  min-width: 0;
+  background: linear-gradient(135deg, #ffc76f 0%, #ff974a 58%, #ff7d3d 100%);
+  color: #1b1205;
+  box-shadow: 0 14rpx 30rpx rgba(255, 130, 54, 0.24);
+}
+
+.act-btn[disabled] {
+  opacity: 0.38;
+  box-shadow: none;
+}
+
+.act-btn__icon {
+  font-size: 32rpx;
+  font-weight: 500;
+}
+
+.act-btn--hover {
+  opacity: 0.82;
+  transform: translateY(2rpx);
+}
+
+.footnote-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 12rpx;
+  flex-shrink: 0;
+}
+
+.footnote {
+  flex: 1;
+  min-width: 0;
+  font-size: 20rpx;
+  color: #636e85;
+  letter-spacing: 0.5rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.view-reset {
+  flex-shrink: 0;
+  padding: 8rpx 20rpx;
+  box-sizing: border-box;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21rpx;
+  font-weight: 600;
+  color: #c6cfdf;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1rpx solid rgba(255, 255, 255, 0.11);
+}
+
+.view-reset--hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- 结算弹层 ---------- */
+.modal-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 60;
+  padding: 44rpx;
+  box-sizing: border-box;
+  background: rgba(4, 7, 13, 0.80);
+  backdrop-filter: blur(12rpx);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-card {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 44rpx 36rpx 30rpx;
+  border-radius: 42rpx;
+  background: linear-gradient(158deg, #182238 0%, #0e1525 72%);
+  border: 1rpx solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 34rpx 90rpx rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  animation: modal-in 0.26s ease both;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(24rpx) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-kicker {
+  font-size: 21rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+  color: #ffb454;
+}
+
+.modal-card--restore .modal-kicker {
+  color: #58d6c2;
+}
+
+.modal-title {
+  margin-top: 12rpx;
+  font-size: 52rpx;
+  font-weight: 800;
+  color: #f8f3e9;
+  letter-spacing: 1rpx;
+}
+
+.modal-badge {
+  align-self: flex-start;
+  margin-top: 18rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.modal-badge--gold {
+  background: rgba(255, 180, 84, 0.17);
+  color: #ffc273;
+}
+
+.modal-badge--teal {
+  background: rgba(88, 214, 194, 0.15);
+  color: #79e0d0;
+}
+
+.modal-badge--plain {
+  background: rgba(255, 255, 255, 0.08);
+  color: #b7c1d4;
+}
+
+.modal-stats {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 28rpx;
+}
+
+.modal-stat {
+  flex: 1;
+  padding: 22rpx 22rpx 20rpx;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1rpx solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-stat__value {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #f8f3e9;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.modal-stat__label {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #8e99b0;
+  letter-spacing: 1rpx;
+}
+
+.modal-note {
+  margin-top: 24rpx;
+  font-size: 24rpx;
+  line-height: 1.65;
+  color: #9ca7bd;
+}
+
+.modal-primary {
+  margin-top: 30rpx;
+  height: 92rpx;
+  line-height: 92rpx;
+  padding: 0;
+  border-radius: 28rpx;
+  background: linear-gradient(135deg, #ffc76f, #ff8a45);
+  color: #1b1205;
+  font-size: 30rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+}
+
+.modal-secondary {
+  margin-top: 12rpx;
+  padding: 16rpx 0 6rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #9ea9be;
+}

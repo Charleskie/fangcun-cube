@@ -1,0 +1,9 @@
+{
+  "name": "fangcun",
+  "version": "1.0.0",
+  "private": true,
+  "description": "方寸魔方 · 3D 魔方游玩与教学小程序",
+  "dependencies": {
+    "@tencent-ai/workbuddy-analytics": "^0.1.4"
+  }
+}

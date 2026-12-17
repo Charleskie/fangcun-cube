@@ -1,0 +1,146 @@
+<view class="mine">
+  <view class="bg-glow"></view>
+
+  <!-- 头部 -->
+  <view class="head">
+    <text class="head-kicker">PLAYER CARD · 我的档案</text>
+    <text class="head-title">我的魔方档案</text>
+    <text class="head-sub">学习进度与练习成绩都记在这台设备上，随时回来接着练。</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-box">
+    <view class="state-ring"></view>
+    <text class="state-title">正在读取记录…</text>
+  </view>
+
+  <block wx:elif="{{overview}}">
+    <view wx:if="{{error}}" class="inline-warn">
+      <text>{{error}}，当前显示的是默认档案。</text>
+      <text class="inline-warn__retry" bindtap="retryLoad">重试</text>
+    </view>
+
+    <!-- 总览 -->
+    <view class="stat-grid">
+      <view class="stat-card stat-card--gold">
+        <text class="stat-num">{{overview.doneLessons}}<text class="stat-unit">/{{overview.totalLessons}}</text></text>
+        <text class="stat-label">已学课程</text>
+      </view>
+      <view class="stat-card stat-card--mint">
+        <text class="stat-num">{{overview.totalSessions}}</text>
+        <text class="stat-label">练习对局</text>
+      </view>
+      <view class="stat-card stat-card--violet">
+        <text class="stat-num">{{overview.totalRestores}}</text>
+        <text class="stat-label">自动还原</text>
+      </view>
+      <view class="stat-card stat-card--coral">
+        <text class="stat-num">{{overview.totalSlowSteps}}</text>
+        <text class="stat-label">慢放观察步数</text>
+      </view>
+    </view>
+
+    <!-- 学习进度 -->
+    <view class="section">
+      <view class="section-head">
+        <text class="section-title">学习进度</text>
+        <text class="section-more" bindtap="goLearn">去教学 →</text>
+      </view>
+      <view class="group-card">
+        <view class="group-row" wx:for="{{groups}}" wx:key="key">
+          <view class="group-head">
+            <view class="group-name-wrap">
+              <view class="group-dot" style="background: {{item.accent}};"></view>
+              <text class="group-name">{{item.name}}</text>
+              <text class="group-en">{{item.en}}</text>
+            </view>
+            <text class="group-count" style="color: {{item.accent}};">{{item.done}} / {{item.total}}</text>
+          </view>
+          <view class="group-track">
+            <view class="group-fill" style="width: {{item.percent}}%; background: {{item.accent}};"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 最佳成绩 -->
+    <view class="section">
+      <view class="section-head">
+        <text class="section-title">最佳成绩</text>
+        <text class="section-more">仅计时复原计入</text>
+      </view>
+      <view
+        class="best-card"
+        wx:for="{{playList}}"
+        wx:key="size"
+        hover-class="card-hover"
+        data-size="{{item.size}}"
+        bindtap="goPlay"
+      >
+        <view class="best-badge best-badge--{{item.tone}}">
+          <text>{{item.short}}</text>
+        </view>
+        <view class="best-main">
+          <text class="best-name">{{item.name}} · {{item.difficulty}}</text>
+          <text class="best-sub" wx:if="{{item.hasBest}}">最佳步数 {{item.bestStepsText}} · 共练习 {{item.count}} 局</text>
+          <text class="best-sub" wx:else>还没有计时成绩，去工坊打乱挑战一局</text>
+        </view>
+        <view class="best-right">
+          <text class="best-time {{item.hasBest ? '' : 'is-empty'}}">{{item.bestText}}</text>
+          <text class="best-time-label">{{item.hasBest ? '最佳用时' : '去挑战 →'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 最近学习 -->
+    <view class="section" wx:if="{{overview.lastLesson}}">
+      <view class="section-head">
+        <text class="section-title">最近在学</text>
+        <text class="section-more">从上次停下的地方继续</text>
+      </view>
+      <view class="recent-card" hover-class="card-hover" data-id="{{overview.lastLesson.id}}" bindtap="goLesson">
+        <view class="recent-code" style="background: {{overview.lastLesson.soft}}; color: {{overview.lastLesson.accent}};">{{overview.lastLesson.code}}</view>
+        <view class="recent-main">
+          <text class="recent-kicker">{{overview.lastLesson.groupShort}} · 第 {{overview.lastLesson.order}} 课 · 约 {{overview.lastLesson.duration}} 分钟</text>
+          <text class="recent-title">{{overview.lastLesson.title}}</text>
+          <text class="recent-sub">{{overview.lastLesson.subtitle}}</text>
+        </view>
+        <view class="recent-arrow">›</view>
+      </view>
+    </view>
+
+    <!-- 数据说明 -->
+    <view class="section">
+      <view class="section-head">
+        <text class="section-title">数据与说明</text>
+      </view>
+      <view class="note-card">
+        <view class="note-row">
+          <view class="note-dot"></view>
+          <text class="note-text">学习进度、最佳成绩与慢放记录保存在本机微信存储中，不会上传到服务器。</text>
+        </view>
+        <view class="note-row">
+          <view class="note-dot"></view>
+          <text class="note-text">清除小程序缓存或卸载微信会丢失这些记录；更换设备不会自动同步。</text>
+        </view>
+        <view class="note-row">
+          <view class="note-dot"></view>
+          <text class="note-text">只有从打乱状态开始的计时复原才会计入最佳成绩；自动还原只记录步数，不影响排名。</text>
+        </view>
+        <button class="reset-btn" hover-class="btn-hover" disabled="{{clearing}}" bindtap="handleReset">
+          {{clearing ? '正在清除…' : '清除全部记录'}}
+        </button>
+      </view>
+    </view>
+
+    <view class="mine-foot">
+      <text>方寸魔方 · 本地练习版</text>
+    </view>
+  </block>
+
+  <view wx:else class="state-box">
+    <view class="state-mark">!</view>
+    <text class="state-title">档案暂时打不开</text>
+    <text class="state-sub">{{error || '请稍后重试'}}</text>
+    <view class="state-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+</view>

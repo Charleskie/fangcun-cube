@@ -1,0 +1,163 @@
+<view class="home">
+  <view class="bg-glow bg-glow--a"></view>
+  <view class="bg-glow bg-glow--b"></view>
+
+  <!-- 顶部品牌 -->
+  <view class="topline">
+    <view class="brand">
+      <view class="brand-mark">
+        <view class="brand-tile t-red"></view>
+        <view class="brand-tile t-green"></view>
+        <view class="brand-tile t-gold"></view>
+        <view class="brand-tile t-blue"></view>
+      </view>
+      <view class="brand-text">
+        <text class="brand-name">方寸魔方</text>
+        <text class="brand-sub">CUBE ATELIER · 把混乱转回秩序</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 3D 舞台 -->
+  <view class="hero">
+    <view class="hero-copy">
+      <text class="hero-kicker">3D 掌上魔方工坊</text>
+      <text class="hero-title">转一转，</text>
+      <text class="hero-title hero-title--next">看清每一步</text>
+      <text class="hero-desc">拖动色块转层，滑动空白转视角；任意状态点「自动还原」，按步骤慢动作转回复原。</text>
+    </view>
+
+    <view class="hero-stage">
+      <view class="hero-aura"></view>
+      <canvas
+        type="2d"
+        id="heroCube"
+        class="hero-canvas"
+        bindtouchstart="onHeroTouchStart"
+        catchtouchmove="onHeroTouchMove"
+        bindtouchend="onHeroTouchEnd"
+        bindtouchcancel="onHeroTouchCancel"
+      ></canvas>
+      <view wx:if="{{!heroReady}}" class="hero-fallback">
+        <text class="hero-fallback__big">3×3</text>
+        <text class="hero-fallback__sub">舞台加载中…</text>
+      </view>
+      <view wx:if="{{heroReady}}" class="hero-hint">
+        <view class="hero-hint__dot"></view>
+        <text>拖动舞台 · 转个角度看看</text>
+      </view>
+    </view>
+
+    <view class="hero-cta">
+      <button class="cta-primary" hover-class="cta-primary--hover" bindtap="goPlay" data-size="3">进入工坊 · 3×3</button>
+      <view class="cta-ghost" hover-class="cta-ghost--hover" bindtap="goLearn">学习方法 →</view>
+    </view>
+  </view>
+
+  <!-- 加载失败提示 -->
+  <view wx:if="{{error && !overview}}" class="notice notice--error">
+    <text class="notice-title">本地记录读取失败</text>
+    <text class="notice-text">{{error}}，成绩与进度可能暂时无法显示。</text>
+    <view class="notice-btn" bindtap="retryLoad">重新读取</view>
+  </view>
+
+  <!-- 选择魔方 -->
+  <view class="section">
+    <view class="section-head">
+      <text class="section-title">选一颗魔方</text>
+      <text class="section-more">从二阶到四阶</text>
+    </view>
+    <view class="size-grid">
+      <view
+        wx:for="{{sizes}}"
+        wx:key="size"
+        class="size-card size-card--{{item.tone}}"
+        hover-class="card-hover"
+        data-size="{{item.size}}"
+        bindtap="goPlay"
+      >
+        <view class="size-face">
+          <view
+            wx:for="{{item.cells}}"
+            wx:for-item="cell"
+            wx:key="k"
+            class="face-cell"
+            style="width: {{cell.w}}%; height: {{cell.h}}rpx;"
+          >
+            <view class="face-tile" style="background: {{cell.color}};"></view>
+          </view>
+        </view>
+        <text class="size-short">{{item.short}}</text>
+        <text class="size-name">{{item.name}}</text>
+        <view class="size-meta">
+          <view class="size-dot"></view>
+          <text>{{item.difficulty}}</text>
+        </view>
+        <text class="size-best">{{item.bestText}}</text>
+        <text class="size-best-label">{{item.hasBest ? '最佳用时' : '还没成绩，去挑战'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 继续学习 -->
+  <view wx:if="{{overview}}" class="section">
+    <view class="section-head">
+      <text class="section-title">继续学习</text>
+      <text class="section-more" bindtap="goLearn">全部 {{overview.totalLessons}} 课 →</text>
+    </view>
+    <view class="resume-card" hover-class="card-hover" data-id="{{overview.lastLesson.id}}" bindtap="goLesson">
+      <view class="resume-top">
+        <view class="resume-badge" style="background: {{overview.lastLesson.soft}}; color: {{overview.lastLesson.accent}};">
+          <text>{{overview.lastLesson.code}}</text>
+        </view>
+        <view class="resume-info">
+          <text class="resume-kicker">{{overview.lastLesson.groupShort}} · 第 {{overview.lastLesson.order}} 课 · 约 {{overview.lastLesson.duration}} 分钟</text>
+          <text class="resume-title">{{overview.lastLesson.title}}</text>
+          <text class="resume-sub">{{overview.lastLesson.subtitle}}</text>
+        </view>
+      </view>
+      <view class="resume-progress">
+        <view class="progress-track">
+          <view class="progress-fill" style="width: {{overview.percent}}%;"></view>
+        </view>
+        <text class="progress-text">已学 {{overview.doneLessons}} / {{overview.totalLessons}} 课</text>
+      </view>
+      <view class="resume-foot">
+        <text class="resume-tag {{overview.lastLesson.done ? 'is-done' : ''}}">{{overview.lastLesson.done ? '已学完 · 可以再温习' : '学到一半 · 接着看'}}</text>
+        <text class="resume-go">{{overview.lastLesson.done ? '再温习' : '接着学'}} →</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 公式速查 -->
+  <view class="section">
+    <view class="section-head">
+      <text class="section-title">公式速查</text>
+      <text class="section-more">点卡片复制记号</text>
+    </view>
+    <scroll-view class="formula-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="formula-row">
+        <view
+          wx:for="{{formulas}}"
+          wx:key="name"
+          class="formula-card formula-card--{{item.tone}}"
+          hover-class="card-hover"
+          data-expr="{{item.expr}}"
+          bindtap="copyFormula"
+        >
+          <text class="formula-name">{{item.name}}</text>
+          <text class="formula-expr" user-select="{{true}}">{{item.expr}}</text>
+          <text class="formula-note">{{item.note}}</text>
+          <view class="formula-copy">
+            <text>复制</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="home-foot">
+    <view class="home-foot__line"></view>
+    <text class="home-foot__text">小贴士：自动还原会从当前状态现算每一步，暂停下来猜猜下一步转哪一层。</text>
+  </view>
+</view>

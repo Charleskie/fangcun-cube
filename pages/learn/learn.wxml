@@ -1,0 +1,97 @@
+<view class="learn">
+  <view class="bg-glow"></view>
+
+  <!-- 顶部简介 -->
+  <view class="intro">
+    <text class="intro-kicker">SOLVE GUIDES · 复原方法</text>
+    <text class="intro-title">从看懂，到转对</text>
+    <text class="intro-desc">二阶 4 课、三阶 8 课、四阶 4 课，再加手法与复盘。每节课都配公式、口诀和常见坑，学完直接去工坊试手。</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-box">
+    <view class="state-ring"></view>
+    <text class="state-title">正在整理课程…</text>
+  </view>
+
+  <block wx:elif="{{overview}}">
+    <!-- 进度卡 -->
+    <view class="progress-card">
+      <view class="progress-head">
+        <view class="progress-nums">
+          <text class="progress-big">{{overview.doneLessons}}</text>
+          <text class="progress-total">/ {{overview.totalLessons}} 课已学完</text>
+        </view>
+        <view class="progress-percent">{{overview.percent}}%</view>
+      </view>
+      <view class="progress-track">
+        <view class="progress-fill" style="width: {{overview.percent}}%;"></view>
+      </view>
+      <view class="progress-foot">
+        <text class="progress-next" wx:if="{{overview.nextLesson}}">下一课：{{overview.nextLesson.groupShort}} · {{overview.nextLesson.title}}</text>
+        <text class="progress-next" wx:else>全部课程都已学完，去工坊检验一下吧</text>
+        <view class="progress-btn" hover-class="btn-hover" bindtap="goContinue">{{overview.nextLesson ? '继续学习' : '去工坊'}} →</view>
+      </view>
+      <view wx:if="{{error}}" class="inline-warn">
+        <text>{{error}}，当前展示的是默认进度。</text>
+        <text class="inline-warn__retry" bindtap="retryLoad">重试</text>
+      </view>
+    </view>
+
+    <!-- 分组筛选 -->
+    <scroll-view class="filter-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="filter-row">
+        <view
+          wx:for="{{filters}}"
+          wx:key="key"
+          class="filter-chip {{activeGroup === item.key ? 'is-active' : ''}}"
+          style="{{activeGroup === item.key ? 'background:' + item.soft + '; border-color:' + item.accent + '; color:' + item.accent + ';' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="handleFilter"
+        >
+          <text class="filter-label">{{item.label}}</text>
+          <text class="filter-count">{{item.count}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 课程列表 -->
+    <view class="lesson-list">
+      <view
+        wx:for="{{list}}"
+        wx:key="id"
+        class="lesson-card {{item.done ? 'is-done' : ''}}"
+        hover-class="lesson-hover"
+        data-id="{{item.id}}"
+        bindtap="goLesson"
+      >
+        <view class="lesson-left">
+          <view class="lesson-code" style="background: {{item.soft}}; color: {{item.accent}};">{{item.code}}</view>
+          <view class="lesson-rail" style="background: {{item.accent}};"></view>
+        </view>
+        <view class="lesson-main">
+          <view class="lesson-meta">
+            <text class="lesson-group" style="color: {{item.accent}};">{{item.groupShort}}</text>
+            <text class="lesson-dot">·</text>
+            <text class="lesson-meta-text">{{item.level}} · 约 {{item.duration}} 分钟</text>
+            <view wx:if="{{item.done}}" class="lesson-done" style="background: {{item.soft}}; color: {{item.accent}};">已学 ✓</view>
+          </view>
+          <text class="lesson-title">{{item.title}}</text>
+          <text class="lesson-sub">{{item.subtitle}}</text>
+          <text class="lesson-sum">{{item.summary}}</text>
+        </view>
+        <view class="lesson-arrow">›</view>
+      </view>
+    </view>
+
+    <view class="learn-foot">
+      <text>课程顺序按认知难度排列，建议从二阶开始，打好“层”的概念再学三阶。</text>
+    </view>
+  </block>
+
+  <view wx:else class="state-box">
+    <view class="state-mark">!</view>
+    <text class="state-title">课程还没加载出来</text>
+    <text class="state-sub">{{error || '请稍后重试'}}</text>
+    <view class="state-btn" bindtap="retryLoad">重新加载</view>
+  </view>
+</view>

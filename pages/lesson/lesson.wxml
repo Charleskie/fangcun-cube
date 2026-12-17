@@ -1,0 +1,183 @@
+<view class="lesson-page">
+  <!-- 课程不存在 -->
+  <view wx:if="{{notFound}}" class="state-box">
+    <view class="state-mark">?</view>
+    <text class="state-title">没有找到这节课</text>
+    <text class="state-sub">可能课程编号不对，回到教学列表重新选择吧。</text>
+    <view class="state-btn" bindtap="goLearn">回到教学列表</view>
+  </view>
+
+  <block wx:elif="{{lesson}}">
+    <view class="hero-glow" style="background: {{lesson.soft}};"></view>
+
+    <!-- 课程头部 -->
+    <view class="hero">
+      <view class="hero-top">
+        <view class="hero-code" style="background: {{lesson.soft}}; color: {{lesson.accent}};">{{lesson.code}}</view>
+        <view class="hero-tags">
+          <text class="tag tag--accent" style="color: {{lesson.accent}}; border-color: {{lesson.accent}};">{{lesson.groupName}}</text>
+          <text class="tag">{{lesson.level}}</text>
+          <text class="tag">约 {{lesson.duration}} 分钟</text>
+        </view>
+      </view>
+
+      <text class="hero-kicker" wx:if="{{overview}}">第 {{lesson.order}} 课 / 共 {{overview.totalLessons}} 课</text>
+      <text class="hero-kicker" wx:else>第 {{lesson.order}} 课</text>
+      <text class="hero-title">{{lesson.title}}</text>
+      <text class="hero-sub">{{lesson.subtitle}}</text>
+      <text class="hero-summary">{{lesson.summary}}</text>
+
+      <view class="goal-box" style="border-left-color: {{lesson.accent}};">
+        <text class="goal-label" style="color: {{lesson.accent}};">本课目标</text>
+        <text class="goal-text">{{lesson.goal}}</text>
+      </view>
+
+      <view class="hero-status">
+        <view class="status-pill {{done ? 'is-done' : ''}}">{{done ? '✓ 已学完' : '正在学习'}}</view>
+        <text class="hero-hint">先看懂步骤，再去工坊里试一试</text>
+      </view>
+
+      <view wx:if="{{error}}" class="inline-warn">
+        <text>{{error}}，学习进度可能没有同步。</text>
+      </view>
+    </view>
+
+    <!-- 拆解步骤 -->
+    <view class="block">
+      <view class="block-head">
+        <text class="block-title">拆解步骤</text>
+        <text class="block-more">共 {{steps.length}} 步</text>
+      </view>
+
+      <view class="step" wx:for="{{steps}}" wx:key="k">
+        <view class="step-rail">
+          <view class="step-no" style="background: {{lesson.soft}}; color: {{lesson.accent}};">{{item.no}}</view>
+          <view class="step-line" wx:if="{{index < steps.length - 1}}"></view>
+        </view>
+        <view class="step-body">
+          <text class="step-title">{{item.title}}</text>
+          <text class="step-para" wx:for="{{item.body}}" wx:for-item="para" wx:key="*this">{{para}}</text>
+
+          <!-- 公式 -->
+          <view wx:if="{{item.formula}}" class="formula-box">
+            <view class="formula-head">
+              <text class="formula-name">{{item.formula.name}}</text>
+              <view class="formula-copy" hover-class="btn-hover" data-expr="{{item.formula.expr}}" bindtap="copyFormula">复制公式</view>
+            </view>
+            <text class="formula-expr" user-select="{{true}}">{{item.formula.expr}}</text>
+            <text wx:if="{{item.formula.note}}" class="formula-note">{{item.formula.note}}</text>
+          </view>
+
+          <view wx:if="{{item.formulaSecondary}}" class="formula-box formula-box--alt">
+            <view class="formula-head">
+              <text class="formula-name">{{item.formulaSecondary.name}}</text>
+              <view class="formula-copy" hover-class="btn-hover" data-expr="{{item.formulaSecondary.expr}}" bindtap="copyFormula">复制公式</view>
+            </view>
+            <text class="formula-expr" user-select="{{true}}">{{item.formulaSecondary.expr}}</text>
+            <text wx:if="{{item.formulaSecondary.note}}" class="formula-note">{{item.formulaSecondary.note}}</text>
+          </view>
+
+          <!-- 顶面图样 -->
+          <view wx:if="{{item.patterns.length}}" class="pattern-list">
+            <view class="pattern-card" wx:for="{{item.patterns}}" wx:for-item="pat" wx:for-index="patIdx" wx:key="patIdx">
+              <text class="pattern-label">{{pat.label}}</text>
+              <view class="pattern-grid {{pat.sizeClass}}">
+                <view class="pattern-row" wx:for="{{pat.rows}}" wx:for-item="row" wx:for-index="rowIdx" wx:key="rowIdx">
+                  <view
+                    class="pattern-cell"
+                    wx:for="{{row.cells}}"
+                    wx:for-item="cell"
+                    wx:for-index="cellIdx"
+                    wx:key="cellIdx"
+                    style="width: {{row.w}}%;"
+                  >
+                    <view class="pattern-chip" style="background: {{cell.color}};"></view>
+                  </view>
+                </view>
+              </view>
+              <text wx:if="{{pat.note}}" class="pattern-note">{{pat.note}}</text>
+            </view>
+          </view>
+
+          <!-- 小贴士 -->
+          <view wx:if="{{item.tip}}" class="tip">
+            <text class="tip-mark">TIP</text>
+            <text class="tip-text">{{item.tip}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 本课口诀 -->
+    <view class="block" wx:if="{{lesson.recap.length}}">
+      <view class="block-head">
+        <text class="block-title">本课口诀</text>
+        <text class="block-more">合上教程也能想起来</text>
+      </view>
+      <view class="recap-card" style="background: linear-gradient(160deg, {{lesson.soft}}, rgba(255, 255, 255, 0.025));">
+        <view class="recap-item" wx:for="{{lesson.recap}}" wx:key="*this">
+          <text class="recap-idx" style="color: {{lesson.accent}};">{{index + 1}}</text>
+          <text class="recap-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 常见坑 -->
+    <view class="block" wx:if="{{lesson.pitfalls.length}}">
+      <view class="block-head">
+        <text class="block-title">常见坑</text>
+        <text class="block-more">提前避开</text>
+      </view>
+      <view class="pitfall-card">
+        <view class="pitfall-item" wx:for="{{lesson.pitfalls}}" wx:key="*this">
+          <view class="pitfall-dot"></view>
+          <text class="pitfall-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 上一课 / 下一课 -->
+    <view class="nav-cards">
+      <view wx:if="{{prev}}" class="prev-card" hover-class="card-hover" bindtap="goPrev">
+        <text class="prev-label">← 上一课 · {{prev.code}}</text>
+        <text class="prev-title">{{prev.title}}</text>
+      </view>
+      <view wx:if="{{next}}" class="next-card" hover-class="card-hover" bindtap="goNext">
+        <view class="next-left">
+          <text class="next-label">下一课 · {{next.code}} →</text>
+          <text class="next-title">{{next.title}}</text>
+          <text class="next-sub">{{next.subtitle}}</text>
+        </view>
+        <view class="next-arrow">→</view>
+      </view>
+      <view wx:elif="{{!next}}" class="group-end">
+        <text class="group-end-title">这一组课已经学到这里啦</text>
+        <text class="group-end-sub">回到教学列表挑下一组，或者去工坊把刚学的用起来。</text>
+        <view class="group-end-btn" hover-class="btn-hover" bindtap="goLearn">返回教学列表</view>
+      </view>
+    </view>
+
+    <view class="bottom-space"></view>
+
+    <!-- 底部操作条 -->
+    <view class="bottom-bar">
+      <button
+        class="bar-btn bar-btn--ghost {{done ? 'is-done' : ''}}"
+        hover-class="btn-hover"
+        bindtap="toggleDone"
+      >{{done ? '已学完 ✓' : '标记已学'}}</button>
+      <button
+        class="bar-btn bar-btn--primary"
+        hover-class="btn-hover"
+        data-size="{{lesson.size}}"
+        bindtap="goPlay"
+      >去 {{lesson.groupShort}} 工坊练一练</button>
+    </view>
+  </block>
+
+  <!-- 初始加载 -->
+  <view wx:else class="state-box">
+    <view class="state-ring"></view>
+    <text class="state-title">正在打开课程…</text>
+  </view>
+</view>

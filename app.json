@@ -1,0 +1,45 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/play/play",
+    "pages/learn/learn",
+    "pages/lesson/lesson",
+    "pages/mine/mine"
+  ],
+  "window": {
+    "navigationBarTitleText": "方寸魔方",
+    "navigationBarBackgroundColor": "#070b14",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#070b14",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#6f7b90",
+    "selectedColor": "#ffb454",
+    "backgroundColor": "#0a101c",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/tab/home-normal.png",
+        "selectedIconPath": "assets/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/learn/learn",
+        "text": "教学",
+        "iconPath": "assets/tab/learn-normal.png",
+        "selectedIconPath": "assets/tab/learn-active.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "assets/tab/mine-normal.png",
+        "selectedIconPath": "assets/tab/mine-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

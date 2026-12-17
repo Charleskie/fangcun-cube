@@ -1,0 +1,157 @@
+<view class="play-page">
+  <view wx:if="{{loading}}" class="state-wrap state-overlay">
+    <view class="loader-ring"></view>
+    <text class="state-title">正在搭建 3D 舞台</text>
+    <text class="state-sub">为{{sizeName}}准备好可以转动的空间…</text>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="state-wrap state-overlay">
+    <view class="state-mark">!</view>
+    <text class="state-title">舞台没有搭起来</text>
+    <text class="state-sub">{{loadError}}</text>
+    <button class="state-btn" hover-class="btn-hover" bindtap="retryInit">重新加载</button>
+  </view>
+
+  <view class="top-row">
+      <view class="size-tabs">
+        <view
+          wx:for="{{sizes}}"
+          wx:key="size"
+          class="size-tab {{item.size === size ? 'is-active' : ''}}"
+          data-size="{{item.size}}"
+          bindtap="handleSelectSize"
+        >
+          <text class="size-tab__num">{{item.short}}</text>
+          <text class="size-tab__name">{{item.label}}</text>
+        </view>
+      </view>
+      <view class="mode-switch">
+        <view class="mode-btn {{inputMode === 'turn' ? 'is-active' : ''}}" data-mode="turn" bindtap="handleInputMode">转层</view>
+        <view class="mode-btn {{inputMode === 'view' ? 'is-active' : ''}}" data-mode="view" bindtap="handleInputMode">视角</view>
+      </view>
+    </view>
+
+    <view class="stats-row">
+      <view class="stat-card stat-card--time">
+        <text class="stat-label">用时</text>
+        <text class="stat-value stat-value--time">{{timerText}}</text>
+      </view>
+      <view class="stat-card stat-card--steps">
+        <text class="stat-label">步数</text>
+        <text class="stat-value">{{steps}}</text>
+      </view>
+      <view class="stat-card stat-card--status">
+        <text class="stat-label">状态</text>
+        <view class="status-pill tone-{{statusTone}}">
+          <view class="status-dot"></view>
+          <text class="status-text">{{statusText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="stage-wrap">
+      <canvas
+        type="2d"
+        id="cubeCanvas"
+        class="cube-canvas"
+        bindtouchstart="onCanvasTouchStart"
+        catchtouchmove="onCanvasTouchMove"
+        bindtouchend="onCanvasTouchEnd"
+        bindtouchcancel="onCanvasTouchCancel"
+      ></canvas>
+    </view>
+
+    <view class="info-panel {{slowActive ? 'info-panel--slow' : ''}}">
+      <block wx:if="{{slowActive}}">
+        <view class="slow-head">
+          <view class="slow-title-row">
+            <text class="slow-kicker">{{slowStepMode ? 'STEP BY STEP' : 'SLOW MOTION'}}</text>
+            <text class="slow-badge">{{slowStepMode ? '按步观察' : '慢放 × 0.4'}}</text>
+          </view>
+          <text class="slow-counter">第 {{slowStepNo}} / {{slowTotal}} 步</text>
+        </view>
+        <view class="slow-main">
+          <view class="move-token move-token--big">{{slowLabel}}</view>
+          <view class="slow-copy">
+            <text class="slow-desc">{{slowDesc}}</text>
+            <text class="slow-sub">{{slowStepMode ? '自己点「下一步」，一步步观察' : '按当前状态推演出的还原步骤'}}</text>
+          </view>
+        </view>
+        <view class="slow-progress">
+          <view class="slow-progress__bar" style="width: {{slowPercent}}%;"></view>
+        </view>
+        <view class="slow-actions">
+          <block wx:if="{{slowStepMode}}">
+            <view class="slow-btn slow-btn--primary" hover-class="slow-btn--hover" bindtap="handleStepNext">{{slowWaiting ? '下一步 ▶' : '转动中…'}}</view>
+            <view class="slow-btn" hover-class="slow-btn--hover" data-mode="auto" bindtap="handleRestoreMode">自动播完</view>
+            <view class="slow-btn" hover-class="slow-btn--hover" bindtap="handleSkipRestore">跳过剩余</view>
+          </block>
+          <block wx:else>
+            <view class="slow-btn" hover-class="slow-btn--hover" data-mode="step" bindtap="handleRestoreMode">切到按步</view>
+            <view class="slow-btn" hover-class="slow-btn--hover" bindtap="handleTogglePause">{{slowPaused ? '继续播放' : '暂停观察'}}</view>
+            <view class="slow-btn slow-btn--primary" hover-class="slow-btn--hover" bindtap="handleSkipRestore">跳过剩余</view>
+          </block>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="info-line">
+          <text class="info-label">转动记录</text>
+          <text class="info-count" wx:if="{{historyMore > 0}}">更早还有 {{historyMore}} 步</text>
+        </view>
+        <view class="token-row" wx:if="{{historyTokens.length}}">
+          <view class="move-token" wx:for="{{historyTokens}}" wx:key="key">{{item.label}}</view>
+        </view>
+        <view class="empty-tokens" wx:else>
+          <text>还没有转动记录，拖一拖某个色块试试</text>
+        </view>
+        <view class="info-tip">
+          <view class="info-tip__mark"></view>
+          <text class="info-tip__text">{{gestureHint}}</text>
+        </view>
+      </block>
+    </view>
+
+    <view class="action-row">
+      <button class="act-btn act-btn--ghost" hover-class="act-btn--hover" bindtap="handleScramble" disabled="{{scrambleDisabled}}">
+        <text class="act-btn__icon">⇄</text>
+        <text>打乱</text>
+      </button>
+      <button class="act-btn act-btn--primary act-btn--restore" hover-class="act-btn--hover" bindtap="handleRestore" data-mode="auto" disabled="{{restoreDisabled}}">
+        <text class="act-btn__icon">◐</text>
+        <text>自动还原</text>
+      </button>
+      <button class="act-btn act-btn--step act-btn--restore" hover-class="act-btn--hover" bindtap="handleRestore" data-mode="step" disabled="{{restoreDisabled}}">
+        <text class="act-btn__icon">▸</text>
+        <text>按步还原</text>
+      </button>
+    </view>
+
+    <view class="footnote-row">
+      <text class="footnote">拖动空白处或双指旋转视角 · 还原时也能转着看</text>
+      <view class="view-reset" hover-class="view-reset--hover" bindtap="handleResetView">
+        <text>↺ 回正</text>
+      </view>
+    </view>
+
+  <view wx:if="{{modalShow}}" class="modal-mask" catchtouchmove="noop">
+    <view class="modal-card modal-card--{{modalType}}">
+      <text class="modal-kicker">{{modalKicker}}</text>
+      <text class="modal-title">{{modalTitle}}</text>
+      <view wx:if="{{modalBadge}}" class="modal-badge modal-badge--{{modalBadgeTone}}">{{modalBadge}}</view>
+      <view class="modal-stats">
+        <view class="modal-stat">
+          <text class="modal-stat__value">{{stat1Value}}</text>
+          <text class="modal-stat__label">{{stat1Label}}</text>
+        </view>
+        <view class="modal-stat">
+          <text class="modal-stat__value">{{stat2Value}}</text>
+          <text class="modal-stat__label">{{stat2Label}}</text>
+        </view>
+      </view>
+      <text class="modal-note">{{modalNote}}</text>
+      <button class="modal-primary" hover-class="act-btn--hover" bindtap="handleModalPrimary">{{modalPrimary}}</button>
+      <view class="modal-secondary" hover-class="slow-btn--hover" bindtap="handleModalSecondary">{{modalSecondary}}</view>
+    </view>
+  </view>
+</view>
